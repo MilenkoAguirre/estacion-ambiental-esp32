@@ -1,6 +1,8 @@
 # Estación ambiental con ESP32
 Proyecto final de Advanced Computer Structures. Milenko Aguirre.
 
+[Abrir el simulador público en Wokwi](https://wokwi.com/projects/483889600551701505)
+
 ## Probar la estación
 En Wokwi pulsa ▶, escribe `vista` en el monitor serie y pulsa Enter. El OLED muestra temperatura (°C), humedad relativa (%) y presión barométrica (hPa). La vista previa avanza cada 2,5 segundos. Puedes variar la presión con el control del BMP180.
 
