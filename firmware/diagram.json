@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "author": "Proyecto IoT",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 65,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": -75,
+      "left": 190,
+      "attrs": {}
+    },
+    {
+      "type": "board-bmp180",
+      "id": "bmp",
+      "top": 100,
+      "left": 235,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": 115,
+      "left": -140,
+      "attrs": {
+        "humidity": "68",
+        "temperature": "27"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "dht:SDA",
+      "esp:D4",
+      "green",
+      []
+    ],
+    [
+      "dht:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "dht:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bmp:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "bmp:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bmp:SDA",
+      "esp:D21",
+      "blue",
+      []
+    ],
+    [
+      "bmp:SCL",
+      "esp:D22",
+      "orange",
+      []
+    ],
+    [
+      "oled:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "esp:D21",
+      "blue",
+      []
+    ],
+    [
+      "oled:SCL",
+      "esp:D22",
+      "orange",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

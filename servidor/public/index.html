@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estación ambiental · Guayaquil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f2;color:#172f2d;font:16px/1.5 system-ui}main{max-width:960px;margin:auto;padding:36px 5%}header,.cards{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(28px,5vw,46px);margin:0}h2{font-size:19px}select{font:inherit;padding:8px;border-radius:6px}.cards article,section{background:white;border:1px solid #cbd8d4;padding:16px;border-radius:10px}.cards article{flex:1;min-width:130px}.cards strong{display:block;font-size:26px}section{margin-top:16px;overflow:auto}svg{width:100%;height:170px}table{width:100%;border-collapse:collapse}td,th{text-align:right;border-bottom:1px solid #ddd;padding:6px}th:first-child,td:first-child{text-align:left}small{color:#345851}</style>
+<main><header><h1>Estación ambiental</h1><select id="modo" aria-label="Serie"><option value="semana">Semana en tiempo real</option><option value="demo">Demostración acelerada</option></select></header>
+<p>Guayaquil · ESP32 virtual · Datos simulados</p><p id="estado" role="status">Consultando MySQL…</p><div class="cards">
+<article>Humedad<strong id="hr">—</strong></article><article>Temperatura<strong id="temp">—</strong></article><article>Presión<strong id="pres">—</strong></article></div>
+<section><h2>Humedad relativa</h2><small id="stats"></small><svg viewBox="0 0 600 120" role="img" aria-label="Humedad de 0 a 100 por ciento en el tiempo"><path d="M32 10H595 M32 60H595 M32 110H595" stroke="#cbd8d4"/><g font-size="9"><text x="0" y="14">100%</text><text x="3" y="63">50%</text><text x="8" y="112">0%</text></g><polyline id="curva" stroke="#007568" stroke-width="2" fill="none"/></svg><small id="rango"></small></section>
+<section><h2>Temperatura del aire</h2><small id="resumenT"></small><svg viewBox="0 0 600 120" role="img" aria-label="Histórico de temperatura en grados Celsius"><path d="M32 10H595 M32 110H595" stroke="#cbd8d4"/><g font-size="9"><text id="maxT" x="0" y="13"></text><text id="minT" x="0" y="112"></text></g><polyline id="curvaT" stroke="#b64a23" stroke-width="2" fill="none"/></svg><small id="rangoT"></small></section><section><header><h2>Historial</h2><label>Últimas lecturas <select id="cantidad"><option>10</option><option selected>20</option><option>50</option><option>288</option><option>1008</option></select></label><button id="exportar" disabled>Descargar serie completa (CSV)</button></header><table><thead><tr><th>N.º</th><th>Hora de muestra</th><th>Recibida</th><th>% HR</th><th>°C</th><th>hPa</th></tr></thead><tbody id="tabla"></tbody></table></section></main>
+<script>
+const el=id=>document.getElementById(id);
+const hora=s=>new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'}).format(s*1000);
+async function actualizar(){
+ const modo=el('modo').value;
+ try{
+  const r=await fetch('api.php?modo='+modo,{cache:'no-store'}); if(!r.ok)throw Error();
+  const {meta,muestras}=await r.json(); if(modo!==el('modo').value)return;
+  const n=muestras.length, u=muestras.at(-1), demo=modo==='demo';
+  const ts=x=>demo?muestras[0].utc+(x.numero-1)*600:x.utc;
+  el('exportar').disabled=!n;
+  el('exportar').onclick=()=>{
+    const iso=s=>new Date(s*1000).toISOString();
+    const filas=[['modo','numero','muestra_utc','recibida_utc','humedad_pct','temperatura_c','presion_hpa'],...muestras.map(x=>[modo,x.numero,iso(ts(x)),iso(x.utc),x.humedad,x.temperatura,x.presion])];
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([filas.map(f=>f.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+    link.download='estacion-'+modo+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  el('estado').textContent=n+' / '+meta+' lecturas · '+(!n?'Esperando al ESP32':n===meta?'Serie completa':Date.now()/1000-u.utc>1200?'Datos atrasados':'Recibiendo datos');
+  el('hr').textContent=u?u.humedad+' %':'—'; el('temp').textContent=u?u.temperatura+' °C':'—'; el('pres').textContent=u?u.presion+' hPa':'—';
+  const h=muestras.map(x=>x.humedad);
+  el('stats').textContent=n?'Mínima '+Math.min(...h)+' % · Media '+(h.reduce((a,b)=>a+b,0)/n).toFixed(1)+' % · Máxima '+Math.max(...h)+' %':'Sin muestras';
+  el('curva').setAttribute('points',muestras.map(x=>(32+563*(ts(x)-ts(muestras[0]))/Math.max(1,ts(u)-ts(muestras[0])))+','+(110-x.humedad)).join(' '));
+  el('rango').textContent=n?(demo?'Tiempo simulado':'Hora de recepción en Guayaquil')+' · '+hora(ts(muestras[0]))+' — '+hora(ts(u)):'';
+  const temperaturas=muestras.map(x=>x.temperatura);
+  const minT=n?Math.floor(Math.min(...temperaturas))-1:0;
+  const maxT=n?Math.ceil(Math.max(...temperaturas))+1:1;
+  el('maxT').textContent=n?maxT+' °C':'';
+  el('minT').textContent=n?minT+' °C':'';
+  el('resumenT').textContent=n?'Mínima '+Math.min(...temperaturas)+' °C · Media '+(temperaturas.reduce((a,b)=>a+b,0)/n).toFixed(1)+' °C · Máxima '+Math.max(...temperaturas)+' °C':'Sin muestras';
+  el('curvaT').setAttribute('points',muestras.map(x=>(32+563*(ts(x)-ts(muestras[0]))/Math.max(1,ts(u)-ts(muestras[0])))+','+(110-100*(x.temperatura-minT)/(maxT-minT))).join(' '));
+  el('rangoT').textContent=el('rango').textContent;  el('tabla').replaceChildren(...muestras.slice(-Number(el('cantidad').value)).reverse().map(x=>{const tr=document.createElement('tr');for(const v of [x.numero,hora(ts(x)),hora(x.utc),x.humedad,x.temperatura,x.presion])tr.insertCell().textContent=v;return tr}));
+ }catch{el('estado').textContent='Sin conexión con la base de datos';}
+}
+el('cantidad').onchange=actualizar;el('modo').onchange=actualizar;actualizar();setInterval(actualizar,10000);
+</script></html>
