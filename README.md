@@ -18,3 +18,11 @@ Según el apéndice del caso de la estación IoT, pp. 2–4, y la presentación 
 | Visualizar indicadores e historial | El dashboard muestra las tres variables y permite elegir cuántas filas consultar y descargar la serie en CSV. |
 
 [Serie acelerada de 288 muestras](datos/demo.csv). Corresponde a la primera ejecución, cuando la temperatura estaba fija. La versión actual varía automáticamente temperatura y humedad respecto del DHT22. El BMP180 conserva la presión seleccionada. Todos los datos son simulados. La serie semanal acumula hasta 1.008 muestras; las interrupciones quedan visibles en la hora de recepción.
+
+## Simular desde Visual Studio Code
+Desde la raíz del repositorio, con Arduino CLI y el paquete de placas de Espressif instalados, ejecuta los comandos de abajo. En VS Code abre la carpeta `firmware`, selecciona **Wokwi: Start Simulator** en la paleta de comandos y escribe `vista` en el monitor serie.
+
+```powershell
+arduino-cli lib install "DHT sensor library" "Adafruit Unified Sensor" "Adafruit BMP085 Library" "Adafruit SSD1306" "Adafruit GFX Library" "Adafruit BusIO"
+arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir firmware/build EstacionAmbiental
+```
