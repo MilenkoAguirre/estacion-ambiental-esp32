@@ -11,17 +11,18 @@
       "attrs": {}
     },
     {
-      "type": "board-ssd1306",
-      "id": "oled",
-      "top": -75,
+      "type": "board-ili9341-cap-touch",
+      "id": "tft",
+      "top": -100,
       "left": 190,
-      "attrs": {}
+      "attrs": {},
+      "rotate": 90
     },
     {
       "type": "board-bmp180",
       "id": "bmp",
-      "top": 100,
-      "left": 235,
+      "top": 210,
+      "left": 230,
       "attrs": {}
     },
     {
@@ -91,27 +92,69 @@
       []
     ],
     [
-      "oled:VCC",
-      "esp:3V3",
+      "tft:VCC",
+      "esp:VIN",
       "red",
       []
     ],
     [
-      "oled:GND",
+      "tft:GND",
       "esp:GND.1",
       "black",
       []
     ],
     [
-      "oled:SDA",
+      "tft:CS",
+      "esp:D5",
+      "purple",
+      []
+    ],
+    [
+      "tft:D/C",
+      "esp:RX2",
+      "#8f4814",
+      []
+    ],
+    [
+      "tft:RST",
+      "esp:TX2",
+      "violet",
+      []
+    ],
+    [
+      "tft:SCK",
+      "esp:D18",
+      "gray",
+      []
+    ],
+    [
+      "tft:MOSI",
+      "esp:D23",
+      "green",
+      []
+    ],
+    [
+      "tft:MISO",
+      "esp:D19",
+      "orange",
+      []
+    ],
+    [
+      "tft:SDA",
       "esp:D21",
       "blue",
       []
     ],
     [
-      "oled:SCL",
+      "tft:SCL",
       "esp:D22",
       "orange",
+      []
+    ],
+    [
+      "tft:LED",
+      "esp:VIN",
+      "red",
       []
     ]
   ],

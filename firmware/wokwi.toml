@@ -2,3 +2,5 @@
 version = 1
 firmware = 'build/EstacionAmbiental.ino.bin'
 elf = 'build/EstacionAmbiental.ino.elf'
+
+rfc2217ServerPort = 4000

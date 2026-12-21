@@ -1,4 +1,4 @@
-param([ValidateSet('semana','demo')][string]$Modo='semana')
+param([ValidateSet('semana','demo','simulada')][string]$Modo='semana')
 $ErrorActionPreference='Stop'
 $registro = docker logs estacion-iot-tunel-1 2>&1 | Out-String
 $url = [regex]::Match($registro,'https://[a-z0-9-]+\.trycloudflare\.com').Value

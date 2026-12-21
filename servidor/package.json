@@ -1,1 +1,1 @@
-{"name":"estacion-wokwi-local","version":"1.0.0","private":true,"type":"module","dependencies":{"playwright-core":"^1.57.0"}}
+{"name":"estacion-wokwi-local","version":"1.0.0","private":true,"type":"module","dependencies":{"leaflet":"^1.9.4","playwright-core":"^1.57.0"}}

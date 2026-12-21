@@ -1,0 +1,8 @@
+firmware/build/
+EstacionAmbiental/build/
+servidor/.env
+servidor/.deps/
+servidor/node_modules/
+servidor/*.log
+servidor/*.err
+__pycache__/

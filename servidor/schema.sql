@@ -1,5 +1,5 @@
 CREATE TABLE muestras (
-  modo ENUM('demo','semana') NOT NULL,
+  modo ENUM('demo','semana','simulada','vscode') NOT NULL,
   numero SMALLINT UNSIGNED NOT NULL,
   recibida TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   temperatura DECIMAL(5,2) NOT NULL,

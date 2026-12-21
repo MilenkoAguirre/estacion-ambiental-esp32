@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
 
 const modo=process.argv[2] ?? 'demo';
-if(!['demo','semana'].includes(modo))throw Error('Modo inválido');
+if(!['demo','semana','simulada','vscode'].includes(modo))throw Error('Modo inválido');
 const ruta=n=>fileURLToPath(new URL(n,import.meta.url));
 const navegador=await chromium.launch({channel:'chrome',headless:true});
 try{

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta name="data-source" content="snapshot">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Estación ambiental · Guayaquil</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="mark" aria-hidden="true">◉</div><div><strong>Estación ambiental</strong><span>ESP32 · Guayaquil, Ecuador</span></div></div>
+    <div class="top-right"><span class="tag">Datos simulados</span><span id="conexion" class="connection"><i></i> Consultando MySQL</span></div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="eyebrow">MONITOREO AMBIENTAL</p><h1>Estación meteorológica</h1><p>Explora las condiciones de temperatura, humedad relativa y presión barométrica.</p></div>
+      <button id="exportar" class="primary" disabled>↓ Descargar serie completa (CSV)</button>
+    </div>
+    <section class="filters" aria-label="Filtros">
+      <label>Serie de mediciones<select id="modo"><option value="semana">Semanal · cada 3 min</option><option value="simulada">Semana simulada · cada 10 s</option><option value="vscode">VS Code · en directo</option><option value="demo">Demostración acelerada</option></select></label>
+      <label>Rango de análisis<select id="rango"><option value="0">Todas las lecturas</option><option value="144">Últimas 144 lecturas</option><option value="288">Últimas 288 lecturas</option><option value="50">Últimas 50 lecturas</option></select></label>
+      <label>Umbral de calor (°C)<input id="umbral" type="number" min="20" max="50" step="0.5" value="30"></label>
+      <div class="progress-status"><span id="estado" role="status">Cargando lecturas…</span><progress id="progreso" max="1008" value="0"></progress></div>
+    </section>
+    <div class="cards">
+      <article class="metric temperature"><span class="metric-label">TEMPERATURA DEL AIRE</span><strong id="temp">—</strong><small id="tempStats">—</small></article>
+      <article class="metric humidity"><span class="metric-label">HUMEDAD RELATIVA</span><strong id="hr">—</strong><small id="hrStats">—</small></article>
+      <article class="metric pressure"><span class="metric-label">PRESIÓN BAROMÉTRICA</span><strong id="pres">—</strong><small id="presStats">—</small></article>
+      <article class="metric alert"><span class="metric-label">LECTURAS SOBRE EL UMBRAL</span><strong id="calor">—</strong><small id="calorStats">—</small></article>
+    </div>
+    <div class="grid analysis">
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Tendencia de las mediciones</h2><p id="periodo"></p></div><label class="compact"><select id="variable" aria-label="Variable de tendencia"><option value="temperatura">Temperatura</option><option value="humedad">Humedad</option><option value="presion">Presión</option></select></label></div>
+        <div class="chart-meta"><span id="trendStats">—</span><label class="check"><input type="checkbox" id="media" checked> Media móvil (12 tomas)</label></div>
+        <div class="chart" id="trendChart" aria-label="Gráfico interactivo de tendencia"><svg id="trend" viewBox="0 0 760 270" role="img" aria-labelledby="trendTitle"><title id="trendTitle">Tendencia de la variable seleccionada</title></svg><div id="trendTip" class="tooltip" hidden></div></div>
+        <div class="legend"><span><i id="trendLegend"></i> Mediciones</span><span id="avgLegend"><i class="dashed"></i> Media móvil</span><span id="thresholdLegend"><i class="threshold"></i> Umbral de calor</span></div>
+        <div class="sample-control"><label id="muestraLabel" for="muestra">Muestra seleccionada</label><input id="muestra" type="range" min="1" max="1" value="1" disabled><button id="ultima" class="secondary">Última</button></div>
+        <p class="note">Selecciona una muestra en la curva o desplaza el control para actualizar el mapa.</p>
+      </section>
+      <section class="panel geography">
+        <div class="panel-heading"><div><h2>Ubicación y temperatura</h2><p>Guayaquil · punto geográfico de referencia</p></div><button id="centrar" class="secondary">Centrar</button></div>
+        <div id="map" aria-label="Mapa interactivo de Guayaquil"><div class="map-fallback">Guayaquil · 2,196° S, 79,886° O</div></div>
+        <div class="map-reading"><div><span id="mapDate">Muestra seleccionada</span><strong id="mapTemp">—</strong></div><span id="mapHeat" class="heat-badge">—</span></div>
+        <div class="map-legend"><span class="swatch normal"></span> Bajo el umbral <span class="swatch hot"></span> Sobre el umbral</div>
+        <p class="note">La ubicación es el centro de referencia de Guayaquil (<a href="https://www.geonames.org/3657509/guayaquil.html" target="_blank" rel="noopener">GeoNames</a>). El marcador cambia de color con la temperatura simulada. El tamaño es visual.</p>
+      </section>
+    </div>
+    <div class="grid distributions">
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Distribución de temperaturas</h2><p>Frecuencia de lecturas por intervalo de °C</p></div></div>
+        <div class="chart"><svg id="histTemp" viewBox="0 0 500 235" role="img" aria-label="Histograma de temperaturas"></svg></div><p class="note" id="histTempStats"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Distribución de humedad</h2><p>Frecuencia de lecturas por intervalo de % HR</p></div></div>
+        <div class="chart"><svg id="histHum" viewBox="0 0 500 235" role="img" aria-label="Histograma de humedad"></svg></div><p class="note" id="histHumStats"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Distribución de presión</h2><p>Frecuencia de lecturas por intervalo de hPa</p></div></div>
+        <div class="chart"><svg id="histPres" viewBox="0 0 500 235" role="img" aria-label="Histograma de presión"></svg></div><p class="note" id="histPresStats"></p>
+      </section>
+    </div>
+    <section class="panel heatmap-panel">
+      <div class="panel-heading"><div><h2>Mapa de calor por hora y día</h2><p>Temperatura media por hora de Guayaquil. Selecciona una celda para explorar sus lecturas.</p></div><div class="heat-scale"><span>Más fresco</span><span class="gradient"></span><span>Más cálido</span></div></div>
+      <div class="heat-scroll"><div id="heatmap" class="heatmap" role="group" aria-label="Temperatura media según día y hora"></div></div>
+      <p class="note" id="heatNote">Las horas sin registros aparecen en gris.</p>
+    </section>
+    <section class="panel history">
+      <div class="panel-heading"><div><h2>Historial de mediciones</h2><p id="historySummary">—</p></div><label class="compact">Últimas lecturas <select id="cantidad"><option>10</option><option selected>20</option><option>50</option><option>288</option><option>1008</option></select></label></div>
+      <div class="table-scroll"><table><thead><tr><th>N.º</th><th>Hora de muestra</th><th>Recepción en MySQL</th><th>Temperatura °C</th><th>Humedad %</th><th>Presión hPa</th><th>Condición</th></tr></thead><tbody id="tabla"></tbody></table></div>
+    </section>
+    <footer>Fuente de mediciones: exportación desde MySQL · ESP32 virtual con DHT22 y BMP180. Hora local: América/Guayaquil. Las series aceleradas usan una escala de tiempo simulada de diez minutos por muestra.</footer>
+  </main>
+</body>
+</html>
